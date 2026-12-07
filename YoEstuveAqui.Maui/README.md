@@ -59,6 +59,57 @@ dotnet run   --project YoEstuveAqui.Maui -f net11.0-android
 dotnet build YoEstuveAqui.Maui -f net11.0-ios
 ```
 
+## Publicar en la Microsoft Store
+
+La Store solo acepta paquetes **MSIX** (`.msixupload`). El proyecto ya está
+preparado: en `Debug` se ejecuta sin empaquetar (para `dotnet run`), y en
+`Release` se empaqueta. Para generar el paquete de tienda:
+
+1. **Reserva el nombre de la app** en [Partner Center](https://partner.microsoft.com/dashboard)
+   (Aplicaciones y juegos → Nuevo producto → Reservar nombre).
+2. En **Producto → Identidad del producto** copia dos valores:
+   - **Package identity name** (por ejemplo `12345EstebanBenito.YoEstuveAqui`).
+   - **Publisher** (con formato `CN=...`).
+3. Edita `Platforms/Windows/Package.appxmanifest` y ponlos en `<Identity>`:
+
+   ```xml
+   <Identity Name="12345EstebanBenito.YoEstuveAqui"
+             Publisher="CN=12345678-1234-1234-1234-123456789012"
+             Version="0.0.0.0" />
+   ```
+
+   Ajusta también `PublisherDisplayName` al nombre de editor de tu cuenta.
+   La `Version` no se toca: la calcula el build.
+
+4. Genera el paquete:
+
+   ```powershell
+   dotnet publish YoEstuveAqui.Maui `
+     -f net11.0-windows10.0.19041.0 `
+     -c Release `
+     -p:StorePackage=true
+   ```
+
+   El resultado queda en
+   `YoEstuveAqui.Maui/AppPackages/YoEstuveAqui.Maui_<versión>_x64.msixupload`.
+
+5. Súbelo en Partner Center en **Paquetes → Cargar paquete**.
+
+Notas:
+
+- El paquete se genera **sin firmar**: la Store lo firma al publicarlo. No hace
+  falta certificado ni `PackageCertificateKeyFile`.
+- Si la identidad sigue siendo la de ejemplo, el comando se detiene con un
+  error explicando qué falta, en vez de dejar que Partner Center lo rechace.
+- `ApplicationDisplayVersion` + `ApplicationVersion` forman la versión de cuatro
+  números (`2.0` + `1` → `2.0.0.1`). Cada envío debe tener una versión mayor.
+- El paquete es **x64**. Para publicar también en ARM64, genera otro paquete con
+  `-p:RuntimeIdentifier=win-arm64` y súbelo en el mismo envío.
+- Desde Visual Studio: cambia la configuración a **Release** (en Debug la app se
+  ejecuta sin empaquetar y el asistente no aparece; si aun así no sale, recarga
+  el proyecto) y usa **Publicar → Crear paquetes de aplicación**. La opción
+  *Asociar aplicación a la Store* rellena la identidad del manifiesto.
+
 ## Qué está implementado
 
 - Modelo de datos y persistencia en SQLite con EF Core (`geofotos.db3` en

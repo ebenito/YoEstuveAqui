@@ -31,14 +31,37 @@
 		<ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 
-		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
-		<WindowsPackageType>None</WindowsPackageType>
+		<!-- Empaquetado MSIX: es lo que exige la Microsoft Store.
+		     En Debug se deja sin empaquetar para poder ejecutar con `dotnet run`;
+		     en Release se empaqueta. Ver la sección "Publicar en la Microsoft
+		     Store" del README. -->
+		<WindowsPackageType Condition="'$(WindowsPackageType)' == '' and '$(Configuration)' == 'Debug'">None</WindowsPackageType>
+
+		<!-- Idioma que se declara en el manifiesto del paquete y en los
+		     recursos PRI. La interfaz está en español. -->
+		<DefaultLanguage Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">es-ES</DefaultLanguage>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<!-- `dotnet publish -c Release -p:StorePackage=true` genera el
+	     .msixupload que se sube a Partner Center. La identidad (Name y
+	     Publisher) se toma de Platforms/Windows/Package.appxmanifest. -->
+	<PropertyGroup Condition="'$(StorePackage)' == 'true'">
+		<WindowsPackageType>MSIX</WindowsPackageType>
+		<UapAppxPackageBuildMode>StoreOnly</UapAppxPackageBuildMode>
+		<AppxBundle>Never</AppxBundle>
+		<!-- La tienda firma el paquete; no hace falta certificado local. -->
+		<AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+		<!-- Los símbolos son opcionales y requieren mspdbcmf.exe (solo lo
+		     instala Visual Studio); sin ellos la compilación fallaría. -->
+		<AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
+		<!-- Sin PDB no se intenta crear el paquete de símbolos. -->
+		<DebugType>none</DebugType>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -65,5 +88,28 @@
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
 	</ItemGroup>
+
+	<!-- Antes de crear el paquete de tienda comprobamos que la identidad del
+	     manifiesto es la que asignó Partner Center. Si no coincide, la carga
+	     falla allí con un error poco claro; mejor avisar aquí. -->
+	<Target Name="ComprobarIdentidadDeTienda"
+	        BeforeTargets="PrepareMsixPackage"
+	        Condition="'$(StorePackage)' == 'true'">
+		<XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Platforms\Windows\Package.appxmanifest"
+		         Query="/*[local-name()='Package']/*[local-name()='Identity']/@Name">
+			<Output TaskParameter="Result" ItemName="_IdentidadTienda" />
+		</XmlPeek>
+
+		<XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Platforms\Windows\Package.appxmanifest"
+		         Query="/*[local-name()='Package']/*[local-name()='Identity']/@Publisher">
+			<Output TaskParameter="Result" ItemName="_EditorTienda" />
+		</XmlPeek>
+
+		<Error Condition="'@(_IdentidadTienda)' == '' or '@(_IdentidadTienda)' == '$(ApplicationId)'"
+		       Text="Falta la identidad del paquete. En Platforms/Windows/Package.appxmanifest pon en Identity Name el valor &quot;Package identity name&quot; que muestra Partner Center (no el ApplicationId)." />
+
+		<Error Condition="'@(_EditorTienda)' == '' or '@(_EditorTienda)' == 'CN=00000000-0000-0000-0000-000000000000' or '@(_EditorTienda)' == 'CN=User Name'"
+		       Text="Falta el editor del paquete. En Platforms/Windows/Package.appxmanifest pon en Identity Publisher el valor &quot;Publisher&quot; (CN=...) que muestra Partner Center." />
+	</Target>
 
 </Project>

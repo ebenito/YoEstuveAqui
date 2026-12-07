@@ -23,6 +23,17 @@ dotnet run   --project YoEstuveAqui.Maui -f net11.0-windows10.0.19041.0
 dotnet build YoEstuveAqui.Maui -f net11.0-android
 ```
 
+## Publicar en la Microsoft Store
+
+```powershell
+dotnet publish YoEstuveAqui.Maui -f net11.0-windows10.0.19041.0 -c Release -p:StorePackage=true
+```
+
+Genera el `.msixupload` de la tienda en `YoEstuveAqui.Maui/AppPackages/`. Antes
+hay que poner en `Platforms/Windows/Package.appxmanifest` la identidad que
+asigna Partner Center; los pasos están en la
+[documentación detallada](YoEstuveAqui.Maui/README.md#publicar-en-la-microsoft-store).
+
 ## Estructura
 
 - `Models/` — `GeoFoto` (modelo persistido).
