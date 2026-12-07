@@ -23,7 +23,7 @@ public class PhotoDbContext : DbContext
         modelBuilder.Entity<GeoFoto>(entity =>
         {
             entity.ToTable("Fotos");
-            entity.HasIndex(e => e.NombreFoto).IsUnique();
+            entity.HasIndex(e => e.Identificador).IsUnique();
         });
     }
 }

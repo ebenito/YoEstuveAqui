@@ -12,9 +12,16 @@ public interface IPhotoRepository
 
     Task<GeoFoto?> GetByIdAsync(int id, CancellationToken ct = default);
 
-    Task<bool> ExistsByNameAsync(string nombreFoto, CancellationToken ct = default);
+    /// <summary>Indica si esa foto de la galería ya está guardada.</summary>
+    Task<bool> ExistsAsync(string identificador, CancellationToken ct = default);
 
     Task AddAsync(GeoFoto foto, CancellationToken ct = default);
+
+    /// <summary>Guarda varias fotos de golpe (el resultado de un escaneo).</summary>
+    Task AddRangeAsync(IReadOnlyList<GeoFoto> fotos, CancellationToken ct = default);
+
+    /// <summary>Actualiza fotos ya guardadas (por ejemplo, al reasignarles su identificador).</summary>
+    Task UpdateRangeAsync(IReadOnlyList<GeoFoto> fotos, CancellationToken ct = default);
 
     Task ClearAsync(CancellationToken ct = default);
 

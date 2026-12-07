@@ -47,7 +47,7 @@
                     <Label
                         FontSize="14"
                         HorizontalTextAlignment="Center"
-                        Text="Pulse «Buscar fotos» y seleccione imágenes con información GPS."
+                        Text="Pulse «Buscar fotos» para revisar la galería y añadir las imágenes con GPS."
                         TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>

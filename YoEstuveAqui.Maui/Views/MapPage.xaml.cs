@@ -63,13 +63,15 @@ public partial class MapPage : ContentPage
         e.Cancel = true;
 
         var indice = e.Url.IndexOf('?');
-        var nombre = indice >= 0 ? e.Url[(indice + 1)..] : string.Empty;
-        nombre = nombre.Replace("nombre=", string.Empty, StringComparison.OrdinalIgnoreCase);
-        nombre = Uri.UnescapeDataString(nombre);
-
-        if (string.IsNullOrWhiteSpace(nombre))
+        if (indice < 0)
             return;
 
-        await Shell.Current.GoToAsync($"foto?nombre={Uri.EscapeDataString(nombre)}");
+        var consulta = e.Url[(indice + 1)..];
+        var id = consulta.Replace("id=", string.Empty, StringComparison.OrdinalIgnoreCase);
+
+        if (!int.TryParse(id, out var fotoId) || fotoId <= 0)
+            return;
+
+        await Shell.Current.GoToAsync($"foto?id={fotoId}");
     }
 }

@@ -9,17 +9,14 @@ namespace YoEstuveAqui.Maui.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
+    private const int LadoMiniatura = 320;
+
     private readonly IPhotoRepository _repositorio;
-    private readonly IExifService _exif;
     private readonly IPhotoLibraryService _galeria;
 
-    public MainViewModel(
-        IPhotoRepository repositorio,
-        IExifService exif,
-        IPhotoLibraryService galeria)
+    public MainViewModel(IPhotoRepository repositorio, IPhotoLibraryService galeria)
     {
         _repositorio = repositorio;
-        _exif = exif;
         _galeria = galeria;
     }
 
@@ -44,15 +41,18 @@ public partial class MainViewModel : ObservableObject
             {
                 var item = new FotoItemViewModel(foto);
 
-                var bytes = await _galeria.GetBytesAsync(foto.NombreFoto);
-                if (bytes is not null)
-                    item.Miniatura = ImageSource.FromStream(() => new MemoryStream(bytes));
+                if (!string.IsNullOrEmpty(foto.Identificador))
+                {
+                    var miniatura = await _galeria.GetThumbnailAsync(foto.Identificador, LadoMiniatura);
+                    if (miniatura is not null)
+                        item.Miniatura = ImageSource.FromStream(() => new MemoryStream(miniatura));
+                }
 
                 Fotos.Add(item);
             }
 
             Estado = Fotos.Count == 0
-                ? "Aún no ha buscado fotos con geolocalización. Use el botón «Buscar fotos»."
+                ? "Aún no hay fotos geolocalizadas. Pulse «Buscar fotos» para revisar la galería."
                 : $"{Fotos.Count} foto(s) geolocalizada(s).";
         }
         finally
@@ -66,8 +66,8 @@ public partial class MainViewModel : ObservableObject
     {
         var continuar = await Shell.Current.DisplayAlertAsync(
             "Buscar fotos",
-            "Seleccione las fotos de las que quiera extraer la ubicación GPS. " +
-            "Este proceso puede tardar un poco.",
+            "Se revisará la galería del dispositivo y se añadirán las fotos que tengan " +
+            "coordenadas GPS. La primera vez puede tardar un poco.",
             "Continuar",
             "Cancelar");
 
@@ -77,48 +77,85 @@ public partial class MainViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            var nombres = await _galeria.PickPhotosAsync();
-
-            if (nombres.Count == 0)
+            if (!await _galeria.RequestPermissionAsync())
             {
-                Estado = "No se seleccionó ninguna foto.";
+                Estado = "No hay permiso para acceder a la galería. Actívelo en los ajustes del sistema.";
                 return;
             }
 
-            var nuevos = 0;
+            Estado = "Revisando la galería…";
 
-            foreach (var nombre in nombres)
+            var progreso = new Progress<int>(revisadas =>
+                Estado = $"Revisando la galería… {revisadas} foto(s).");
+
+            var resultado = await _galeria.ScanAsync(progreso);
+
+            // Comparamos por identificador, no por nombre: dos carpetas pueden
+            // tener archivos con el mismo nombre.
+            var existentes = await _repositorio.GetAllAsync();
+
+            var identificadores = existentes
+                .Where(f => !string.IsNullOrEmpty(f.Identificador))
+                .Select(f => f.Identificador!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var porNombre = existentes
+                .GroupBy(f => f.NombreFoto, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
+            var nuevas = new List<GeoFoto>();
+            var adoptadas = new List<GeoFoto>();
+
+            foreach (var foto in resultado.Fotos)
             {
-                if (await _repositorio.ExistsByNameAsync(nombre))
+                // Añadir al conjunto también descarta duplicados dentro del
+                // propio escaneo (por ejemplo, si una carpeta se recorre dos veces).
+                if (!identificadores.Add(foto.Identificador))
                     continue;
 
-                var bytes = await _galeria.GetBytesAsync(nombre);
-                if (bytes is null)
-                    continue;
-
-                using var stream = new MemoryStream(bytes);
-                var ubicacion = await _exif.ReadLocationAsync(stream);
-
-                if (ubicacion is null)
-                    continue;
-
-                await _repositorio.AddAsync(new GeoFoto
+                // Las filas creadas con el selector de archivos solo guardaban
+                // el nombre (la migración copió ese nombre como identificador).
+                // Si el escaneo encuentra la misma foto, se le asigna su ruta
+                // real en lugar de crear un duplicado.
+                if (porNombre.TryGetValue(foto.Nombre, out var antigua)
+                    && string.Equals(antigua.Identificador, antigua.NombreFoto, StringComparison.OrdinalIgnoreCase))
                 {
-                    NombreFoto = nombre,
-                    Latitud = ubicacion.Latitud,
-                    Longitud = ubicacion.Longitud,
-                    Altura = 0,
-                    Fecha = ubicacion.Fecha ?? DateTime.Now
-                });
+                    antigua.Identificador = foto.Identificador;
+                    antigua.Latitud = foto.Latitud;
+                    antigua.Longitud = foto.Longitud;
 
-                nuevos++;
+                    if (foto.Fecha.HasValue)
+                        antigua.Fecha = foto.Fecha.Value;
+
+                    adoptadas.Add(antigua);
+                    porNombre.Remove(foto.Nombre);
+                    continue;
+                }
+
+                nuevas.Add(new GeoFoto
+                {
+                    Identificador = foto.Identificador,
+                    NombreFoto = foto.Nombre,
+                    Latitud = foto.Latitud,
+                    Longitud = foto.Longitud,
+                    Altura = 0,
+                    Fecha = foto.Fecha ?? DateTime.Now
+                });
             }
 
+            await _repositorio.AddRangeAsync(nuevas);
+            await _repositorio.UpdateRangeAsync(adoptadas);
             await CargarAsync();
 
-            Estado = nuevos > 0
-                ? $"Se añadieron {nuevos} foto(s) con ubicación."
-                : "No se encontraron fotos nuevas con información GPS.";
+            var añadidas = nuevas.Count + adoptadas.Count;
+
+            Estado = añadidas > 0
+                ? $"Se añadieron {añadidas} foto(s) de {resultado.Revisadas} revisada(s)."
+                : $"No hay fotos nuevas con GPS ({resultado.Revisadas} revisada(s)).";
+        }
+        catch (OperationCanceledException)
+        {
+            Estado = "Búsqueda cancelada.";
         }
         finally
         {
@@ -133,5 +170,5 @@ public partial class MainViewModel : ObservableObject
     private Task AbrirFotoAsync(FotoItemViewModel? item)
         => item is null
             ? Task.CompletedTask
-            : Shell.Current.GoToAsync($"foto?nombre={Uri.EscapeDataString(item.NombreFoto)}");
+            : Shell.Current.GoToAsync($"foto?id={item.Foto.Id}");
 }

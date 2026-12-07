@@ -23,5 +23,13 @@ public class GeoFoto
     [MaxLength(512)]
     public string NombreFoto { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Clave de la foto dentro de la plataforma (ruta en Windows, URI
+    /// <c>content://</c> en Android, <c>localIdentifier</c> en iOS). Permite
+    /// volver a abrir el archivo original sin copiarlo a la base de datos.
+    /// </summary>
+    [MaxLength(1024)]
+    public string? Identificador { get; set; }
+
     public DateTime Fecha { get; set; }
 }

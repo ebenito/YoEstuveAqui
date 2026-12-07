@@ -71,7 +71,7 @@
                 }
 
                 elemento.addEventListener('click', function () {
-                    window.location.href = 'yestuveaqui://foto?nombre=' + encodeURIComponent(p.nombre);
+                    window.location.href = 'yestuveaqui://foto?id=' + encodeURIComponent(p.id);
                 });
 
                 return new maplibregl.Marker({ element: elemento, anchor: 'center' })

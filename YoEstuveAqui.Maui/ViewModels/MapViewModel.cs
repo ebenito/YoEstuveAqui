@@ -4,8 +4,8 @@ using YoEstuveAqui.Maui.Data;
 
 namespace YoEstuveAqui.Maui.ViewModels;
 
-/// <summary>Chincheta del mapa. Se serializa a JSON para Leaflet.</summary>
-public sealed record MapPin(string Nombre, double Latitud, double Longitud);
+/// <summary>Chincheta del mapa. Se serializa a JSON para MapLibre.</summary>
+public sealed record MapPin(int Id, string Nombre, double Latitud, double Longitud);
 
 public partial class MapViewModel : ObservableObject
 {
@@ -27,7 +27,7 @@ public partial class MapViewModel : ObservableObject
 
             Pines.Clear();
             foreach (var foto in fotos)
-                Pines.Add(new MapPin(foto.NombreFoto, foto.Latitud, foto.Longitud));
+                Pines.Add(new MapPin(foto.Id, foto.NombreFoto, foto.Latitud, foto.Longitud));
         }
         finally
         {
