@@ -34,6 +34,17 @@ hay que poner en `Platforms/Windows/Package.appxmanifest` la identidad que
 asigna Partner Center; los pasos están en la
 [documentación detallada](YoEstuveAqui.Maui/README.md#publicar-en-la-microsoft-store).
 
+## Privacidad
+
+La política de privacidad está en [`docs/privacidad.html`](docs/privacidad.html).
+La app no recopila datos: las fotos y sus coordenadas se quedan en el
+dispositivo y la única conexión a Internet es la descarga del mapa.
+
+Para publicarla con GitHub Pages: **Settings → Pages → Source: Deploy from a
+branch → `main` / `/docs`**. La URL queda como
+`https://ebenito.github.io/YoEstuveAqui/privacidad.html` y es la que se pega en
+Partner Center, en **Propiedades → Dirección URL de la directiva de privacidad**.
+
 ## Estructura
 
 - `Models/` — `GeoFoto` (modelo persistido).

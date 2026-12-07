@@ -148,6 +148,17 @@ Notas:
 El permiso se pide la primera vez que se pulsa «Buscar fotos»; si se deniega,
 la app lo indica y no escanea.
 
+## Privacidad
+
+La app no recopila datos en servidores: las fotos, sus coordenadas y el índice
+local se quedan en el dispositivo. La única conexión a Internet descarga la
+librería del mapa (unpkg) y las teselas (OpenFreeMap).
+
+El texto publicado está en [`../docs/privacidad.html`](../docs/privacidad.html).
+Para la ficha de la Store se activa GitHub Pages con la carpeta `/docs` y se usa
+`https://ebenito.github.io/YoEstuveAqui/privacidad.html` como **Privacy policy
+URL**. Los detalles están en el [README raíz](../README.md#privacidad).
+
 ## Qué falta / siguientes pasos
 
 1. **Nombre del lugar (`NToponimo`).** El campo ya existe; se puede rellenar con

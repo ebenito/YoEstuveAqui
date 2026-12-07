@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Política de privacidad · Yo Estuve Aquí</title>
+    <meta name="description" content="Política de privacidad de la aplicación Yo Estuve Aquí. Tus fotos y sus coordenadas no salen del dispositivo." />
+    <style>
+        :root {
+            --tinta: #1f1b2e;
+            --suave: #5b5570;
+            --acento: #512bd4;
+            --fondo: #faf9fc;
+            --tarjeta: #ffffff;
+            --borde: #e6e2ef;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--tinta);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 17px;
+            line-height: 1.65;
+        }
+
+        main {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 48px 24px 64px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--borde);
+            padding-bottom: 28px;
+            margin-bottom: 32px;
+        }
+
+        .marca {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--acento);
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: clamp(28px, 5vw, 40px);
+            line-height: 1.15;
+            margin: 0 0 10px;
+            letter-spacing: -.02em;
+        }
+
+        .fecha {
+            color: var(--suave);
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .resumen {
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-left: 4px solid var(--acento);
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 0 0 36px;
+        }
+
+        .resumen h2 {
+            font-size: 16px;
+            margin: 0 0 10px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--acento);
+        }
+
+        .resumen ul { margin: 0; padding-left: 20px; }
+
+        .resumen li { margin: 6px 0; }
+
+        h2 {
+            font-size: 24px;
+            line-height: 1.3;
+            margin: 40px 0 12px;
+            letter-spacing: -.01em;
+        }
+
+        h3 {
+            font-size: 18px;
+            margin: 26px 0 8px;
+        }
+
+        p { margin: 12px 0; }
+
+        ul, ol { padding-left: 24px; }
+
+        li { margin: 6px 0; }
+
+        a { color: var(--acento); text-underline-offset: 2px; }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: .9em;
+            background: #efecf6;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+
+        .aviso {
+            background: #f4f1fb;
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-size: 15px;
+            color: var(--suave);
+            margin: 20px 0;
+        }
+
+        nav {
+            background: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            padding: 16px 22px;
+            margin: 0 0 8px;
+            font-size: 15px;
+        }
+
+        nav strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--suave);
+        }
+
+        nav ol { margin: 0; padding-left: 20px; }
+
+        footer {
+            margin-top: 56px;
+            padding-top: 24px;
+            border-top: 1px solid var(--borde);
+            color: var(--suave);
+            font-size: 15px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --tinta: #ece9f4;
+                --suave: #a9a2bd;
+                --fondo: #14111c;
+                --tarjeta: #1d1928;
+                --borde: #2f2940;
+            }
+
+            code { background: #2a2438; }
+            .aviso { background: #241f33; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <span class="marca">Yo Estuve Aquí</span>
+        <h1>Política de privacidad</h1>
+        <p class="fecha">Última actualización: 7 de diciembre de 2026 · Versión 1.0</p>
+    </header>
+
+    <div class="resumen">
+        <h2>En una frase</h2>
+        <ul>
+            <li>Tus fotos <strong>no salen del dispositivo</strong>. No se suben ni se comparten.</li>
+            <li>No hay cuentas, analítica, publicidad ni venta de datos.</li>
+            <li>Solo se guarda un <strong>índice local</strong> de las fotos que llevan GPS.</li>
+            <li>La única conexión a Internet sirve para <strong>descargar el mapa</strong>.</li>
+        </ul>
+    </div>
+
+    <nav aria-label="Índice">
+        <strong>Contenido</strong>
+        <ol>
+            <li><a href="#responsable">Responsable</a></li>
+            <li><a href="#datos">Qué datos trata la app</a></li>
+            <li><a href="#no-hace">Qué no hace la app</a></li>
+            <li><a href="#terceros">Servicios de terceros</a></li>
+            <li><a href="#conservacion">Conservación y eliminación</a></li>
+            <li><a href="#seguridad">Seguridad</a></li>
+            <li><a href="#menores">Menores</a></li>
+            <li><a href="#derechos">Tus derechos</a></li>
+            <li><a href="#store">Microsoft Store</a></li>
+            <li><a href="#cambios">Cambios</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ol>
+    </nav>
+
+    <h2 id="responsable">1. Responsable</h2>
+    <p>
+        <strong>Yo Estuve Aquí</strong> es una aplicación para Android, iOS, Mac y Windows
+        desarrollada y publicada por <strong>Esteban Benito</strong>, con el nombre de editor
+        <strong>AppsWP</strong> (en adelante, «el desarrollador»).
+    </p>
+    <p>
+        Contacto para cualquier cuestión sobre privacidad:
+        <a href="mailto:ebenito@outlook.com">ebenito@outlook.com</a>.
+    </p>
+
+    <h2 id="datos">2. Qué datos trata la app y para qué</h2>
+
+    <h3>2.1. Fotos y metadatos EXIF</h3>
+    <p>
+        La app muestra en un mapa las fotos que llevan coordenadas GPS en sus metadatos.
+        El análisis <strong>solo se inicia cuando tú pulsas «Buscar fotos»</strong> y concedes
+        el permiso de acceso a la galería.
+    </p>
+    <p>De cada foto se lee únicamente:</p>
+    <ul>
+        <li>las coordenadas GPS (latitud y longitud);</li>
+        <li>la fecha de captura, si existe;</li>
+        <li>el nombre del archivo y un identificador para poder volver a abrirla.</li>
+    </ul>
+    <p>
+        Las fotos sin GPS se ignoran. No se analizan rostros, no se usa reconocimiento de
+        imágenes y no se leen otros metadatos (cámara, autor, etc.). Las imágenes se leen
+        en memoria para generar miniaturas y para la pantalla de detalle:
+        <strong>no se copian a la base de datos ni se envían a ningún sitio</strong>.
+    </p>
+
+    <h3>2.2. Índice local</h3>
+    <p>
+        Para no repetir el análisis en cada arranque, la app guarda en una base de datos
+        SQLite dentro de su almacenamiento privado: el identificador o ruta de la foto,
+        el nombre del archivo, la latitud, la longitud y la fecha. Es la única información
+        persistente. <strong>No incluye las imágenes.</strong>
+    </p>
+
+    <h3>2.3. Ubicación del dispositivo</h3>
+    <p>
+        La app <strong>no solicita permiso de ubicación</strong> ni usa el GPS del dispositivo.
+        Las coordenadas proceden exclusivamente de los metadatos EXIF de tus fotos.
+    </p>
+
+    <h3>2.4. Permisos</h3>
+    <ul>
+        <li>
+            <strong>Fotos:</strong> en Android, <code>READ_MEDIA_IMAGES</code>
+            (<code>READ_EXTERNAL_STORAGE</code> en Android 12 o anterior); en iOS y macOS,
+            acceso a la fototeca; en Windows, la carpeta Imágenes del usuario.
+        </li>
+        <li><strong>Internet:</strong> para descargar la librería y las teselas del mapa.</li>
+    </ul>
+    <p>
+        Puedes revocar el permiso de fotos en los ajustes del sistema. La app seguirá
+        mostrando el índice ya creado, pero no podrá añadir fotos nuevas.
+    </p>
+
+    <h2 id="no-hace">3. Qué no hace la app</h2>
+    <ul>
+        <li>No requiere registro ni cuenta.</li>
+        <li>No recopila analítica, telemetría, identificadores de publicidad ni datos de uso.</li>
+        <li>No muestra anuncios.</li>
+        <li>No vende ni cede datos a terceros.</li>
+        <li>No accede a contactos, micrófono, cámara, calendario ni ubicación.</li>
+        <li>No sube tus fotos a Internet.</li>
+    </ul>
+
+    <h2 id="terceros">4. Servicios de terceros</h2>
+    <p>Para dibujar el mapa, la app usa dos servicios externos:</p>
+    <ul>
+        <li>
+            <strong>MapLibre GL JS</strong>, una librería de código abierto que se descarga
+            desde <strong>unpkg</strong> (red de distribución de paquetes npm alojada en
+            Cloudflare). La petición incluye datos técnicos habituales: dirección IP, tipo de
+            navegador o dispositivo y fecha.
+        </li>
+        <li>
+            <strong>OpenFreeMap</strong> (<code>tiles.openfreemap.org</code>), que sirve el
+            estilo y las teselas del mapa. Recibe la dirección IP y las coordenadas del área
+            visible del mapa. Como el mapa se centra en tus fotos, esa área puede coincidir
+            aproximadamente con la zona donde se hicieron. <strong>No recibe las fotos, sus
+            nombres ni la base de datos.</strong>
+        </li>
+    </ul>
+    <p>
+        OpenFreeMap no usa cookies ni cuentas y, según su política, no guarda direcciones IP
+        en sus registros de acceso salvo en incidentes de seguridad.
+    </p>
+    <p>
+        Políticas de esos servicios:
+        <a href="https://openfreemap.org/privacy/" rel="noopener">OpenFreeMap</a> y
+        <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare</a>.
+        Los datos del mapa proceden de OpenStreetMap.
+    </p>
+    <p>
+        Sin conexión a Internet el mapa no se carga; el resto de la app sigue funcionando.
+    </p>
+
+    <h2 id="conservacion">5. Conservación y eliminación</h2>
+    <p>
+        El índice local permanece en tu dispositivo hasta que borras los datos de la app o
+        la desinstalas. Al desinstalarla se elimina. Borrar los datos de la app
+        <strong>no borra tus fotos originales</strong>.
+    </p>
+    <p>
+        En Android e iOS, si tienes activada la copia de seguridad del sistema (Google Drive
+        o iCloud), el sistema puede incluir la base de datos de la app en tu copia. Esa copia
+        se guarda en tu cuenta y se rige por la política de Google o Apple; puedes
+        desactivarla en los ajustes del dispositivo.
+    </p>
+    <p>El desarrollador no conserva copia alguna de esa información.</p>
+
+    <h2 id="seguridad">6. Seguridad</h2>
+    <p>
+        La base de datos se guarda en el almacenamiento privado de la app, protegido por el
+        sistema operativo. La app no transmite fotos, coordenadas ni nombres de archivo por
+        la red. La única salida a Internet es la descarga de la librería y de las teselas del
+        mapa descrita en el apartado 4.
+    </p>
+
+    <h2 id="menores">7. Menores</h2>
+    <p>
+        La app no está dirigida específicamente a menores y no recopila datos personales de
+        ningún usuario, tampoco de menores. No hay cuentas, compras dentro de la app ni
+        comunicación entre usuarios.
+    </p>
+
+    <h2 id="derechos">8. Tus derechos</h2>
+    <p>
+        Como el desarrollador no recibe ni almacena tus datos, puedes ejercer el acceso, la
+        rectificación, la supresión, la limitación y la oposición directamente en tu
+        dispositivo: borra los datos de la app desde los ajustes del sistema
+        (<em>Aplicaciones → Yo Estuve Aquí → Almacenamiento → Borrar datos</em>) o
+        desinstálala.
+    </p>
+    <p>
+        Si tienes dudas o crees que la app no cumple esta política, escribe a
+        <a href="mailto:ebenito@outlook.com">ebenito@outlook.com</a>. También puedes
+        reclamar ante la
+        <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>
+        o la autoridad de protección de datos de tu país.
+    </p>
+    <p>
+        <strong>Base jurídica:</strong> el tratamiento local se basa en tu consentimiento al
+        conceder el permiso de acceso a las fotos y en la ejecución de la propia app. El
+        desarrollador no realiza transferencias internacionales de tus datos.
+    </p>
+
+    <h2 id="store">9. Microsoft Store</h2>
+    <p>
+        La descarga, las actualizaciones y las compras (si las hubiera) se gestionan a través
+        de Microsoft Store. Microsoft puede recopilar datos técnicos y de uso según su propia
+        <a href="https://privacy.microsoft.com/privacidad" rel="noopener">política de privacidad</a>,
+        ajena a esta aplicación.
+    </p>
+
+    <h2 id="cambios">10. Cambios en esta política</h2>
+    <p>
+        Si la app cambia y empieza a tratar datos de otra forma, actualizaré esta política y
+        la fecha del encabezado. La versión vigente estará siempre publicada en esta misma
+        dirección.
+    </p>
+
+    <h2 id="contacto">11. Contacto</h2>
+    <p>
+        Esteban Benito (AppsWP)<br />
+        <a href="mailto:ebenito@outlook.com">ebenito@outlook.com</a><br />
+        <a href="https://github.com/ebenito/YoEstuveAqui" rel="noopener">github.com/ebenito/YoEstuveAqui</a>
+    </p>
+
+    <footer>
+        <p>
+            Yo Estuve Aquí · Política de privacidad · 7 de diciembre de 2026
+        </p>
+    </footer>
+</main>
+</body>
+</html>
