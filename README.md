@@ -28,11 +28,11 @@ dotnet build YoEstuveAqui.Maui -f net11.0-android
 - `Data/` — EF Core + SQLite (`PhotoDbContext`, `PhotoRepository`).
 - `Services/` — EXIF con MetadataExtractor y acceso a la galería.
 - `ViewModels/` — MVVM con CommunityToolkit.Mvvm.
-- `Views/` — rejilla de fotos, mapa Leaflet/CARTO y detalle.
+- `Views/` — rejilla de fotos, mapa MapLibre/OpenFreeMap y detalle.
 - `Platforms/` — código específico de Android, iOS, Mac Catalyst y Windows.
 
 ## Notas
 
 - La versión original de Windows Phone no forma parte de este repositorio.
-- Las teselas del mapa son de CARTO (uso no comercial). Para uso comercial,
-  cambia a un proveedor con plan o a OpenFreeMap + MapLibre.
+- El mapa usa MapLibre GL con teselas vectoriales de OpenFreeMap: gratuito, sin
+  clave ni registro, también para uso comercial.

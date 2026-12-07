@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Yo estuve aquí</title>
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" />
+    <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 
     <style>
         html, body, #map {
@@ -23,59 +23,133 @@
             background: #512bd4;
             border: 3px solid #ffffff;
             box-shadow: 0 0 6px rgba(0, 0, 0, .45);
+            cursor: pointer;
+        }
+
+        #aviso {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: #f2f2f2;
+            color: #333333;
+            font-family: system-ui, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
         }
     </style>
 </head>
 <body>
     <div id="map"></div>
+    <div id="aviso"></div>
 
     <script>
-        var map = L.map('map', { zoomControl: true }).setView([40.4168, -3.7038], 6);
+        (function () {
+            // OpenFreeMap: teselas vectoriales y estilo gratuitos, sin clave ni registro.
+            // https://openfreemap.org
+            var ESTILO = 'https://tiles.openfreemap.org/styles/liberty';
 
-        // Teselas de CARTO (sin clave). No usar tile.openstreetmap.org desde una
-        // app: sus servidores voluntarios bloquean el uso que no cumple su política.
-        // Para uso comercial, cambia a un proveedor con plan (MapTiler, Stadia,
-        // Thunderforest, Azure Maps...) o a teselas vectoriales de OpenFreeMap.
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            subdomains: 'abcd',
-            maxZoom: 20,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        }).addTo(map);
+            var aviso = document.getElementById('aviso');
+            var mapa = null;
+            var marcadores = [];
+            var listo = false;
+            var pendientes = null;
 
-        var capa = L.layerGroup().addTo(map);
-        var icono = L.divIcon({ className: '', html: '<div class="foto-pin"></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
+            function mostrarAviso(texto) {
+                aviso.textContent = texto;
+                aviso.style.display = 'flex';
+            }
 
-        window.yoEstuveAqui = {
-            mostrarPines: function (pines) {
-                capa.clearLayers();
+            function crearMarcador(p) {
+                var elemento = document.createElement('div');
+                elemento.className = 'foto-pin';
+                if (p.nombre) {
+                    elemento.title = p.nombre;
+                }
+
+                elemento.addEventListener('click', function () {
+                    window.location.href = 'yestuveaqui://foto?nombre=' + encodeURIComponent(p.nombre);
+                });
+
+                return new maplibregl.Marker({ element: elemento, anchor: 'center' })
+                    .setLngLat([p.longitud, p.latitud]);
+            }
+
+            function mostrarPines(pines) {
+                // Si el mapa aún no ha cargado el estilo, guardamos los pines y los
+                // pintamos en el evento "load".
+                if (!listo) {
+                    pendientes = pines;
+                    return;
+                }
+
+                marcadores.forEach(function (m) { m.remove(); });
+                marcadores = [];
 
                 if (!pines || pines.length === 0) {
                     return;
                 }
 
-                var bounds = [];
+                var limites = new maplibregl.LngLatBounds();
 
                 pines.forEach(function (p) {
-                    var marcador = L.marker([p.latitud, p.longitud], { icon: icono }).addTo(capa);
-
-                    if (p.nombre) {
-                        marcador.bindTooltip(p.nombre);
+                    if (typeof p.latitud !== 'number' || typeof p.longitud !== 'number') {
+                        return;
                     }
 
-                    marcador.on('click', function () {
-                        window.location.href = 'yestuveaqui://foto?nombre=' + encodeURIComponent(p.nombre);
-                    });
-
-                    bounds.push([p.latitud, p.longitud]);
+                    marcadores.push(crearMarcador(p).addTo(mapa));
+                    limites.extend([p.longitud, p.latitud]);
                 });
 
-                if (bounds.length === 1) {
-                    map.setView(bounds[0], 13);
+                if (marcadores.length === 0) {
+                    return;
+                }
+
+                if (marcadores.length === 1) {
+                    mapa.jumpTo({ center: limites.getCenter(), zoom: 13 });
                 } else {
-                    map.fitBounds(bounds, { padding: [30, 30] });
+                    mapa.fitBounds(limites, { padding: 40, maxZoom: 14, duration: 0 });
                 }
             }
-        };
+
+            window.yoEstuveAqui = { mostrarPines: mostrarPines };
+
+            if (typeof maplibregl === 'undefined') {
+                mostrarAviso('No se pudo cargar la librería del mapa. Comprueba la conexión a Internet.');
+                return;
+            }
+
+            try {
+                mapa = new maplibregl.Map({
+                    container: 'map',
+                    style: ESTILO,
+                    center: [-3.7038, 40.4168],
+                    zoom: 5,
+                    attributionControl: { compact: true }
+                });
+            } catch (e) {
+                mostrarAviso('Este dispositivo no puede dibujar el mapa (WebGL no disponible).');
+                return;
+            }
+
+            mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+            mapa.on('load', function () {
+                listo = true;
+
+                if (pendientes) {
+                    mostrarPines(pendientes);
+                    pendientes = null;
+                }
+            });
+
+            mapa.on('error', function (e) {
+                console.error('Error del mapa:', e && e.error);
+            });
+        })();
     </script>
 </body>
 </html>

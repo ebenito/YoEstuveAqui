@@ -26,9 +26,9 @@ YoEstuveAqui.Maui/
 │  └─ FotoViewModel.cs
 ├─ Views/
 │  ├─ MainPage.xaml(.cs)          Rejilla de fotos (CollectionView)
-│  ├─ MapPage.xaml(.cs)           WebView + Leaflet/OpenStreetMap
+│  ├─ MapPage.xaml(.cs)           WebView + MapLibre/OpenFreeMap
 │  └─ FotoPage.xaml(.cs)          Detalle de la foto
-├─ Resources/Raw/mapa.html        Mapa Leaflet + CARTO (sin claves)
+├─ Resources/Raw/mapa.html        Mapa MapLibre + OpenFreeMap (sin claves)
 ├─ AppShell.xaml(.cs)             Navegación Shell + rutas con DI
 ├─ DiRouteFactory.cs              Resuelve páginas desde el contenedor
 └─ MauiProgram.cs                 Registro de servicios y ViewModels
@@ -64,8 +64,8 @@ dotnet build YoEstuveAqui.Maui -f net11.0-ios
 - Selección de fotos con `FilePicker` (funciona en las cuatro plataformas sin
   permisos adicionales).
 - Rejilla de fotos con miniaturas y coordenadas.
-- Mapa Leaflet + teselas de CARTO (basadas en OpenStreetMap) con una chincheta
-  por foto; al pulsar una chincheta se abre la foto.
+- Mapa MapLibre GL + teselas vectoriales de OpenFreeMap (sin clave) con una
+  chincheta por foto; al pulsar una chincheta se abre la foto.
 - Navegación con Shell e inyección de dependencias por constructor.
 - MVVM con CommunityToolkit.Mvvm (propiedades parciales, `[RelayCommand]`).
 
@@ -85,12 +85,13 @@ dotnet build YoEstuveAqui.Maui -f net11.0-ios
 4. **Pantalla «Más apps».** La original usaba Coding4Fun y enlazaba a la tienda
    de WP7 (desaparecida). Se ha omitido; si quieres, se sustituye por un enlace
    a tu web o a la ficha de la app.
-5. **Claves de mapas.** La solución actual (Leaflet + CARTO) no necesita clave.
-   Ojo: las teselas gratuitas de CARTO son para uso **no comercial**; si la app
-   va a monetizarse, usa un proveedor con plan (MapTiler, Stadia, Thunderforest,
-   Azure Maps) o teselas vectoriales de OpenFreeMap con MapLibre. Si prefieres
-   `Microsoft.Maui.Controls.Maps`, necesitarás clave de Google Maps (Android) y
-   Azure Maps (Windows).
+5. **Claves de mapas.** La solución actual (MapLibre + OpenFreeMap) no necesita
+   clave ni registro, y vale también para uso comercial. Si en el futuro quieres
+   más estilos, OpenFreeMap publica `liberty`, `bright`, `positron`, `dark` y
+   `fiord` en `https://tiles.openfreemap.org/styles/<estilo>`.
+   Alternativas con clave: MapTiler, Stadia, Thunderforest o Azure Maps. Con
+   `Microsoft.Maui.Controls.Maps` harían falta clave de Google Maps (Android) y
+   de Azure Maps (Windows).
 
 ## Equivalencias con el proyecto WP7
 
