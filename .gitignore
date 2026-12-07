@@ -1,0 +1,29 @@
+# Proyecto original de Windows Phone (no forma parte de este repositorio)
+/YoEstuveAqui/
+*.zip
+
+# Visual Studio
+.vs/
+**/.vs/
+*.sln.docstates
+
+# Compilación
+**/bin/
+**/obj/
+**/TestResults/
+**/AppPackages/
+**/BundleArtifacts/
+
+# Archivos específicos del usuario
+*.user
+*.suo
+*.userosscache
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Datos locales de la app (SQLite)
+*.db3
+*.db3-shm
+*.db3-wal

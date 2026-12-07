@@ -1,0 +1,20 @@
+* text=auto
+
+# Código y configuración
+*.cs   text diff=csharp
+*.xaml text
+*.csproj text
+*.slnx text
+*.props text
+*.targets text
+*.json text
+*.md   text
+
+# Binarios
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ttf  binary
+*.otf  binary
+*.ico  binary

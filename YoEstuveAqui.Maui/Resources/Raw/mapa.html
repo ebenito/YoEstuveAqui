@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Yo estuve aquí</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        html, body, #map {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #f2f2f2;
+        }
+
+        .foto-pin {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #512bd4;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 6px rgba(0, 0, 0, .45);
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script>
+        var map = L.map('map', { zoomControl: true }).setView([40.4168, -3.7038], 6);
+
+        // Teselas de CARTO (sin clave). No usar tile.openstreetmap.org desde una
+        // app: sus servidores voluntarios bloquean el uso que no cumple su política.
+        // Para uso comercial, cambia a un proveedor con plan (MapTiler, Stadia,
+        // Thunderforest, Azure Maps...) o a teselas vectoriales de OpenFreeMap.
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 20,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        }).addTo(map);
+
+        var capa = L.layerGroup().addTo(map);
+        var icono = L.divIcon({ className: '', html: '<div class="foto-pin"></div>', iconSize: [24, 24], iconAnchor: [12, 12] });
+
+        window.yoEstuveAqui = {
+            mostrarPines: function (pines) {
+                capa.clearLayers();
+
+                if (!pines || pines.length === 0) {
+                    return;
+                }
+
+                var bounds = [];
+
+                pines.forEach(function (p) {
+                    var marcador = L.marker([p.latitud, p.longitud], { icon: icono }).addTo(capa);
+
+                    if (p.nombre) {
+                        marcador.bindTooltip(p.nombre);
+                    }
+
+                    marcador.on('click', function () {
+                        window.location.href = 'yestuveaqui://foto?nombre=' + encodeURIComponent(p.nombre);
+                    });
+
+                    bounds.push([p.latitud, p.longitud]);
+                });
+
+                if (bounds.length === 1) {
+                    map.setView(bounds[0], 13);
+                } else {
+                    map.fitBounds(bounds, { padding: [30, 30] });
+                }
+            }
+        };
+    </script>
+</body>
+</html>

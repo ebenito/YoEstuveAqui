@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="YoEstuveAqui.Maui.Views.FotoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Foto">
+
+    <Grid Padding="12" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+        <Label
+            Grid.Row="0"
+            FontSize="13"
+            Text="{Binding Detalle}"
+            TextColor="{AppThemeBinding Light=#555555, Dark=#BBBBBB}" />
+
+        <Image
+            Grid.Row="1"
+            Aspect="AspectFit"
+            BackgroundColor="{AppThemeBinding Light=#111111, Dark=#000000}"
+            Source="{Binding Imagen}" />
+
+        <Label
+            Grid.Row="2"
+            FontSize="12"
+            HorizontalTextAlignment="Center"
+            LineBreakMode="TailTruncation"
+            Text="{Binding Nombre}"
+            TextColor="{AppThemeBinding Light=#777777, Dark=#999999}" />
+    </Grid>
+</ContentPage>
