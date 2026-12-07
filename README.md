@@ -6,6 +6,7 @@ un mapa las fotos que llevan coordenadas GPS en sus metadatos EXIF.
 - **Proyecto:** [`YoEstuveAqui.Maui/`](YoEstuveAqui.Maui/)
 - **Solución:** [`YoEstuveAqui.Maui.slnx`](YoEstuveAqui.Maui.slnx)
 - **Documentación detallada:** [`YoEstuveAqui.Maui/README.md`](YoEstuveAqui.Maui/README.md)
+- **Proyecto original (archivo histórico):** [`historico/`](historico/)
 
 ## Plataformas
 
@@ -30,9 +31,12 @@ dotnet build YoEstuveAqui.Maui -f net11.0-android
 - `ViewModels/` — MVVM con CommunityToolkit.Mvvm.
 - `Views/` — rejilla de fotos, mapa MapLibre/OpenFreeMap y detalle.
 - `Platforms/` — código específico de Android, iOS, Mac Catalyst y Windows.
+- `historico/` — código fuente original de Windows Phone (2013), como documento
+  histórico. No se compila.
 
 ## Notas
 
-- La versión original de Windows Phone no forma parte de este repositorio.
+- El proyecto original de Windows Phone se conserva sin descomprimir en
+  [`historico/`](historico/), como referencia histórica.
 - El mapa usa MapLibre GL con teselas vectoriales de OpenFreeMap: gratuito, sin
   clave ni registro, también para uso comercial.

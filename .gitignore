@@ -1,6 +1,9 @@
-# Proyecto original de Windows Phone (no forma parte de este repositorio)
+# Proyecto original de Windows Phone (sin descomprimir; el zip se versiona en historico/)
 /YoEstuveAqui/
 *.zip
+
+# Excepción: archivo histórico del proyecto original
+!historico/*.zip
 
 # Visual Studio
 .vs/

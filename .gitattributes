@@ -11,6 +11,7 @@
 *.md   text
 
 # Binarios
+*.zip  binary
 *.png  binary
 *.jpg  binary
 *.jpeg binary
