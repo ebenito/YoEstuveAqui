@@ -14,17 +14,17 @@
        - Publisher: "Publisher", con formato CN=<GUID>.
        Mientras sigan los valores de ejemplo, `dotnet publish -p:StorePackage=true`
        se detiene con un error: la tienda rechazaría el paquete.
-       La Version la calcula el build a partir de ApplicationDisplayVersion y
-       ApplicationVersion, así que no se toca aquí. -->
-  <Identity Name="com.appswp.yoestuveaqui" Publisher="CN=00000000-0000-0000-0000-000000000000" Version="0.0.0.0" />
+       La Version se usa tal cual. Si se deja en 0.0.0.0, el build la calcula a
+       partir de ApplicationDisplayVersion y ApplicationVersion. -->
+  <Identity Name="64068EstebanBenito.YEA" Publisher="CN=861769EB-74FC-4B39-BFED-DFA2CEF5D924" Version="1.1.0.0" />
 
-  <mp:PhoneIdentity PhoneProductId="CA851779-ED77-46BA-A3F9-F97F51066167" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+  <mp:PhoneIdentity PhoneProductId="6b3644fc-b8c8-4366-8c09-da36c13e03b3" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
     <!-- Nombre visible en la Store (el build lo sustituye por ApplicationTitle). -->
-    <DisplayName>$placeholder$</DisplayName>
+    <DisplayName>YEA</DisplayName>
     <!-- Nombre del editor que se muestra en la ficha de la Store. -->
-    <PublisherDisplayName>Esteban Benito</PublisherDisplayName>
+    <PublisherDisplayName>AppsWP</PublisherDisplayName>
     <Logo>$placeholder$.png</Logo>
   </Properties>
 
@@ -40,7 +40,7 @@
   <Applications>
     <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="$placeholder$"
+        DisplayName="YEA"
         Description="$placeholder$"
         Square150x150Logo="$placeholder$.png"
         Square44x44Logo="$placeholder$.png"

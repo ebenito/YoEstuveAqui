@@ -46,6 +46,14 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+		<GenerateAppInstallerFile>False</GenerateAppInstallerFile>
+		<AppxPackageSigningEnabled>False</AppxPackageSigningEnabled>
+		<AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
+		<AppxAutoIncrementPackageRevision>True</AppxAutoIncrementPackageRevision>
+		<AppxSymbolPackageEnabled>False</AppxSymbolPackageEnabled>
+		<GenerateTestArtifacts>True</GenerateTestArtifacts>
+		<GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
+		<HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
 	</PropertyGroup>
 
 	<!-- `dotnet publish -c Release -p:StorePackage=true` genera el
@@ -92,24 +100,18 @@
 	<!-- Antes de crear el paquete de tienda comprobamos que la identidad del
 	     manifiesto es la que asignó Partner Center. Si no coincide, la carga
 	     falla allí con un error poco claro; mejor avisar aquí. -->
-	<Target Name="ComprobarIdentidadDeTienda"
-	        BeforeTargets="PrepareMsixPackage"
-	        Condition="'$(StorePackage)' == 'true'">
-		<XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Platforms\Windows\Package.appxmanifest"
-		         Query="/*[local-name()='Package']/*[local-name()='Identity']/@Name">
+	<Target Name="ComprobarIdentidadDeTienda" BeforeTargets="PrepareMsixPackage" Condition="'$(StorePackage)' == 'true'">
+		<XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Platforms\Windows\Package.appxmanifest" Query="/*[local-name()='Package']/*[local-name()='Identity']/@Name">
 			<Output TaskParameter="Result" ItemName="_IdentidadTienda" />
 		</XmlPeek>
 
-		<XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Platforms\Windows\Package.appxmanifest"
-		         Query="/*[local-name()='Package']/*[local-name()='Identity']/@Publisher">
+		<XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\Platforms\Windows\Package.appxmanifest" Query="/*[local-name()='Package']/*[local-name()='Identity']/@Publisher">
 			<Output TaskParameter="Result" ItemName="_EditorTienda" />
 		</XmlPeek>
 
-		<Error Condition="'@(_IdentidadTienda)' == '' or '@(_IdentidadTienda)' == '$(ApplicationId)'"
-		       Text="Falta la identidad del paquete. En Platforms/Windows/Package.appxmanifest pon en Identity Name el valor &quot;Package identity name&quot; que muestra Partner Center (no el ApplicationId)." />
+		<Error Condition="'@(_IdentidadTienda)' == '' or '@(_IdentidadTienda)' == '$(ApplicationId)'" Text="Falta la identidad del paquete. En Platforms/Windows/Package.appxmanifest pon en Identity Name el valor &quot;Package identity name&quot; que muestra Partner Center (no el ApplicationId)." />
 
-		<Error Condition="'@(_EditorTienda)' == '' or '@(_EditorTienda)' == 'CN=00000000-0000-0000-0000-000000000000' or '@(_EditorTienda)' == 'CN=User Name'"
-		       Text="Falta el editor del paquete. En Platforms/Windows/Package.appxmanifest pon en Identity Publisher el valor &quot;Publisher&quot; (CN=...) que muestra Partner Center." />
+		<Error Condition="'@(_EditorTienda)' == '' or '@(_EditorTienda)' == 'CN=00000000-0000-0000-0000-000000000000' or '@(_EditorTienda)' == 'CN=User Name'" Text="Falta el editor del paquete. En Platforms/Windows/Package.appxmanifest pon en Identity Publisher el valor &quot;Publisher&quot; (CN=...) que muestra Partner Center." />
 	</Target>
 
 </Project>

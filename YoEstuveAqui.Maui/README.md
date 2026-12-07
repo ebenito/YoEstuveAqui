@@ -70,7 +70,7 @@ preparado: en `Debug` se ejecuta sin empaquetar (para `dotnet run`), y en
 2. En **Producto → Identidad del producto** copia dos valores:
    - **Package identity name** (por ejemplo `12345EstebanBenito.YoEstuveAqui`).
    - **Publisher** (con formato `CN=...`).
-3. Edita `Platforms/Windows/Package.appxmanifest` y ponlos en `<Identity>`:
+3. Rellena la identidad en `Platforms/Windows/Package.appxmanifest`:
 
    ```xml
    <Identity Name="12345EstebanBenito.YoEstuveAqui"
@@ -79,9 +79,10 @@ preparado: en `Debug` se ejecuta sin empaquetar (para `dotnet run`), y en
    ```
 
    Ajusta también `PublisherDisplayName` al nombre de editor de tu cuenta.
-   La `Version` no se toca: la calcula el build.
+   En Visual Studio, **Asociar aplicación a la Store** hace este paso solo
+   (crea `Package.StoreAssociation.xml`).
 
-4. Genera el paquete:
+4. Genera el paquete. Con la CLI:
 
    ```powershell
    dotnet publish YoEstuveAqui.Maui `
@@ -89,6 +90,9 @@ preparado: en `Debug` se ejecuta sin empaquetar (para `dotnet run`), y en
      -c Release `
      -p:StorePackage=true
    ```
+
+   O desde Visual Studio, con el perfil **MSIX-win-x64** (configuración
+   Release): **Publicar → Publicar** o **Crear paquetes de aplicación**.
 
    El resultado queda en
    `YoEstuveAqui.Maui/AppPackages/YoEstuveAqui.Maui_<versión>_x64.msixupload`.
@@ -101,14 +105,15 @@ Notas:
   falta certificado ni `PackageCertificateKeyFile`.
 - Si la identidad sigue siendo la de ejemplo, el comando se detiene con un
   error explicando qué falta, en vez de dejar que Partner Center lo rechace.
-- `ApplicationDisplayVersion` + `ApplicationVersion` forman la versión de cuatro
-  números (`2.0` + `1` → `2.0.0.1`). Cada envío debe tener una versión mayor.
+- La versión del paquete es la de `<Identity Version>` del manifiesto. Si se
+  deja en `0.0.0.0`, el build la calcula con `ApplicationDisplayVersion` +
+  `ApplicationVersion` (`2.0` + `1` → `2.0.0.1`). Cada envío debe tener una
+  versión mayor.
 - El paquete es **x64**. Para publicar también en ARM64, genera otro paquete con
   `-p:RuntimeIdentifier=win-arm64` y súbelo en el mismo envío.
-- Desde Visual Studio: cambia la configuración a **Release** (en Debug la app se
+- En Visual Studio, la configuración debe ser **Release** (en Debug la app se
   ejecuta sin empaquetar y el asistente no aparece; si aun así no sale, recarga
-  el proyecto) y usa **Publicar → Crear paquetes de aplicación**. La opción
-  *Asociar aplicación a la Store* rellena la identidad del manifiesto.
+  el proyecto).
 
 ## Qué está implementado
 
