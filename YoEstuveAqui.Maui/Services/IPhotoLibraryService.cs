@@ -48,6 +48,24 @@ public interface IPhotoLibraryService
     /// <param name="progreso">Número de fotos revisadas hasta el momento.</param>
     Task<ResultadoEscaneo> ScanAsync(IProgress<int>? progreso = null, CancellationToken ct = default);
 
+    /// <summary>
+    /// Recorre una carpeta concreta (y sus subcarpetas) en lugar de la galería
+    /// del dispositivo. El usuario la elige con el selector de carpetas.
+    /// </summary>
+    /// <param name="rutaCarpeta">Ruta de la carpeta seleccionada.</param>
+    /// <param name="progreso">Número de fotos revisadas hasta el momento.</param>
+    Task<ResultadoEscaneo> ScanFolderAsync(
+        string rutaCarpeta,
+        IProgress<int>? progreso = null,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Comprueba o pide el acceso necesario para leer una carpeta elegida por el
+    /// usuario. En Windows y Apple no hace falta nada; en Android se necesita el
+    /// permiso de lectura de imágenes.
+    /// </summary>
+    Task<bool> RequestFolderAccessAsync(CancellationToken ct = default);
+
     /// <summary>Bytes de la foto original (para la pantalla de detalle).</summary>
     Task<byte[]?> GetBytesAsync(string identificador, CancellationToken ct = default);
 

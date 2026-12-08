@@ -16,7 +16,7 @@
        se detiene con un error: la tienda rechazaría el paquete.
        La Version se usa tal cual. Si se deja en 0.0.0.0, el build la calcula a
        partir de ApplicationDisplayVersion y ApplicationVersion. -->
-  <Identity Name="64068EstebanBenito.YEA" Publisher="CN=861769EB-74FC-4B39-BFED-DFA2CEF5D924" Version="1.1.0.0" />
+  <Identity Name="64068EstebanBenito.YEA" Publisher="CN=861769EB-74FC-4B39-BFED-DFA2CEF5D924" Version="4.0.4.0" />
 
   <mp:PhoneIdentity PhoneProductId="6b3644fc-b8c8-4366-8c09-da36c13e03b3" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 

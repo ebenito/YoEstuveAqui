@@ -10,6 +10,13 @@ public partial class FotoItemViewModel : ObservableObject
 
     public GeoFoto Foto { get; }
 
+    /// <summary>
+    /// Lado de la miniatura en la rejilla. Lo fija <c>MainViewModel</c> según el
+    /// ancho disponible para que la foto sea cuadrada.
+    /// </summary>
+    [ObservableProperty]
+    public partial double Lado { get; set; } = 108;
+
     public string NombreFoto => Foto.NombreFoto;
 
     public string Coordenadas => $"{Foto.Latitud:F5}, {Foto.Longitud:F5}";

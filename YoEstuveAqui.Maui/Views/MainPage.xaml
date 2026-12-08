@@ -8,6 +8,7 @@
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Buscar fotos" Command="{Binding BuscarFotosCommand}" />
+        <ToolbarItem Text="Carpeta" Command="{Binding ElegirCarpetaCommand}" />
         <ToolbarItem Text="Mapa" Command="{Binding VerMapaCommand}" />
     </ContentPage.ToolbarItems>
 
@@ -20,70 +21,69 @@
             TextColor="{AppThemeBinding Light=#555555, Dark=#BBBBBB}"
             TextType="Text" />
 
-        <CollectionView
-            x:Name="ListaFotos"
+        <ScrollView
+            x:Name="ScrollFotos"
             Grid.Row="1"
-            ItemsSource="{Binding Fotos}"
-            SelectionChanged="OnSeleccionCambiada"
-            SelectionMode="Single">
+            VerticalScrollBarVisibility="Default">
+            <FlexLayout
+                x:Name="Rejilla"
+                AlignContent="Start"
+                AlignItems="Start"
+                BindableLayout.ItemsSource="{Binding Fotos}"
+                Direction="Row"
+                JustifyContent="Center"
+                Wrap="Wrap">
 
-            <CollectionView.ItemsLayout>
-                <GridItemsLayout
-                    HorizontalItemSpacing="8"
-                    Orientation="Vertical"
-                    Span="2"
-                    VerticalItemSpacing="8" />
-            </CollectionView.ItemsLayout>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FotoItemViewModel">
+                        <Border
+                            Margin="3"
+                            Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#333333}"
+                            StrokeShape="RoundRectangle 10"
+                            StrokeThickness="1"
+                            WidthRequest="{Binding Lado}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnFotoTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid RowDefinitions="Auto,Auto">
+                                <Image
+                                    Grid.Row="0"
+                                    Aspect="AspectFill"
+                                    BackgroundColor="{AppThemeBinding Light=#F2F2F2, Dark=#222222}"
+                                    HeightRequest="{Binding Lado}"
+                                    Source="{Binding Miniatura}"
+                                    WidthRequest="{Binding Lado}" />
+                                <Label
+                                    Grid.Row="1"
+                                    Margin="6,4,6,4"
+                                    FontSize="11"
+                                    HorizontalTextAlignment="Center"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Text="{Binding NombreFoto}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+        </ScrollView>
 
-            <CollectionView.EmptyView>
-                <VerticalStackLayout
-                    Padding="24"
-                    Spacing="8"
-                    VerticalOptions="Center">
-                    <Label
-                        FontSize="18"
-                        HorizontalTextAlignment="Center"
-                        Text="No hay fotos todavía" />
-                    <Label
-                        FontSize="14"
-                        HorizontalTextAlignment="Center"
-                        Text="Pulse «Buscar fotos» para revisar la galería y añadir las imágenes con GPS."
-                        TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
-                </VerticalStackLayout>
-            </CollectionView.EmptyView>
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="vm:FotoItemViewModel">
-                    <Border
-                        Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#333333}"
-                        StrokeShape="RoundRectangle 12"
-                        StrokeThickness="1">
-                        <Grid RowDefinitions="*,Auto,Auto">
-                            <Image
-                                Grid.Row="0"
-                                Aspect="AspectFill"
-                                BackgroundColor="{AppThemeBinding Light=#F2F2F2, Dark=#222222}"
-                                HeightRequest="130"
-                                Source="{Binding Miniatura}" />
-                            <Label
-                                Grid.Row="1"
-                                Margin="8,6,8,0"
-                                FontAttributes="Bold"
-                                FontSize="12"
-                                LineBreakMode="TailTruncation"
-                                MaxLines="1"
-                                Text="{Binding NombreFoto}" />
-                            <Label
-                                Grid.Row="2"
-                                Margin="8,0,8,6"
-                                FontSize="11"
-                                Text="{Binding Coordenadas}"
-                                TextColor="{AppThemeBinding Light=#777777, Dark=#999999}" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+        <VerticalStackLayout
+            Grid.Row="1"
+            Padding="24"
+            IsVisible="{Binding SinFotos}"
+            Spacing="8"
+            VerticalOptions="Center">
+            <Label
+                FontSize="18"
+                HorizontalTextAlignment="Center"
+                Text="No hay fotos todavía" />
+            <Label
+                FontSize="14"
+                HorizontalTextAlignment="Center"
+                Text="Pulse «Buscar fotos» para revisar la galería o «Carpeta» para elegir una carpeta concreta."
+                TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
+        </VerticalStackLayout>
 
         <ActivityIndicator
             Grid.Row="1"

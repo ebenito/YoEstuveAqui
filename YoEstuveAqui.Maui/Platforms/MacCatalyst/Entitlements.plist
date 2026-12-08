@@ -12,6 +12,9 @@
         <!-- Acceso de lectura a la fototeca del usuario (galería). -->
         <key>com.apple.security.personal-information.photos-library</key>
         <true/>
+        <!-- Permite leer carpetas que el usuario elija con el selector de documentos. -->
+        <key>com.apple.security.files.user-selected.read-only</key>
+        <true/>
     </dict>
 </plist>
 

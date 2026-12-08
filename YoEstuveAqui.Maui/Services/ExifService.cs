@@ -18,9 +18,19 @@ public sealed class ExifService : IExifService
         {
             directories = ImageMetadataReader.ReadMetadata(buffer);
         }
+        catch (MetadataException)
+        {
+            // Algunos JPEG contienen segmentos de metadatos dañados: se ignoran.
+            return null;
+        }
         catch (ImageProcessingException)
         {
-            // El fichero no es una imagen reconocible: lo ignoramos.
+            // El fichero no es una imagen reconocible: se ignora.
+            return null;
+        }
+        catch (IOException)
+        {
+            // El contenido está incompleto o no puede leerse: se ignora.
             return null;
         }
 

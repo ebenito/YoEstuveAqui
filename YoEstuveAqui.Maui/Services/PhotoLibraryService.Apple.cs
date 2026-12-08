@@ -13,6 +13,10 @@ namespace YoEstuveAqui.Maui.Services;
 /// </summary>
 public sealed class PhotoLibraryService : IPhotoLibraryService
 {
+    private readonly IExifService _exif;
+
+    public PhotoLibraryService(IExifService exif) => _exif = exif;
+
     public async Task<bool> RequestPermissionAsync(CancellationToken ct = default)
     {
         var estado = PHPhotoLibrary.GetAuthorizationStatus(PHAccessLevel.ReadWrite);
@@ -28,11 +32,31 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
     public Task<ResultadoEscaneo> ScanAsync(IProgress<int>? progreso = null, CancellationToken ct = default)
         => Task.Run(() => Escanear(progreso, ct), ct);
 
+    public Task<ResultadoEscaneo> ScanFolderAsync(
+        string rutaCarpeta,
+        IProgress<int>? progreso = null,
+        CancellationToken ct = default)
+        => Task.Run(() => EscanearCarpetaAsync(rutaCarpeta, progreso, ct), ct);
+
+    /// <summary>
+    /// El selector de documentos del sistema ya concede acceso a la carpeta
+    /// elegida; no hace falta pedir permiso de la fototeca.
+    /// </summary>
+    public Task<bool> RequestFolderAccessAsync(CancellationToken ct = default) => Task.FromResult(true);
+
     public Task<byte[]?> GetBytesAsync(string identificador, CancellationToken ct = default)
-        => Task.Run(() => LeerOriginal(identificador), ct);
+        => Task.Run(
+            () => File.Exists(identificador)
+                ? LeerArchivoLocal(identificador)
+                : LeerOriginal(identificador),
+            ct);
 
     public Task<byte[]?> GetThumbnailAsync(string identificador, int lado = 320, CancellationToken ct = default)
-        => Task.Run(() => CrearMiniatura(identificador, lado), ct);
+        => Task.Run(
+            () => File.Exists(identificador)
+                ? CrearMiniaturaDeArchivo(identificador, lado)
+                : CrearMiniatura(identificador, lado),
+            ct);
 
     private static ResultadoEscaneo Escanear(IProgress<int>? progreso, CancellationToken ct)
     {
@@ -84,6 +108,97 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
 
         progreso?.Report(revisadas);
         return new ResultadoEscaneo(revisadas, fotos);
+    }
+
+    private async Task<ResultadoEscaneo> EscanearCarpetaAsync(
+        string rutaCarpeta,
+        IProgress<int>? progreso,
+        CancellationToken ct)
+    {
+        var fotos = new List<FotoDeGaleria>();
+        var revisadas = 0;
+
+        foreach (var ruta in ArchivosDeFoto.Enumerar(rutaCarpeta))
+        {
+            ct.ThrowIfCancellationRequested();
+
+            revisadas++;
+            if (revisadas % 20 == 0)
+                progreso?.Report(revisadas);
+
+            try
+            {
+                await using var archivo = File.OpenRead(ruta);
+                var ubicacion = await _exif.ReadLocationAsync(archivo, ct);
+
+                if (ubicacion is null)
+                    continue;
+
+                fotos.Add(new FotoDeGaleria(
+                    ruta,
+                    Path.GetFileName(ruta),
+                    ubicacion.Latitud,
+                    ubicacion.Longitud,
+                    ubicacion.Fecha));
+            }
+            catch (IOException)
+            {
+                // Archivo bloqueado o en uso: se ignora.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Sin permisos sobre ese archivo: se ignora.
+            }
+        }
+
+        progreso?.Report(revisadas);
+        return new ResultadoEscaneo(revisadas, fotos);
+    }
+
+    private static byte[]? LeerArchivoLocal(string ruta)
+    {
+        try
+        {
+            return File.ReadAllBytes(ruta);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private static byte[]? CrearMiniaturaDeArchivo(string ruta, int lado)
+    {
+        try
+        {
+            using var imagen = UIImage.FromFile(ruta);
+            if (imagen is null || imagen.Size.Width <= 0 || imagen.Size.Height <= 0)
+                return null;
+
+            var escala = Math.Min(
+                (nfloat)lado / imagen.Size.Width,
+                (nfloat)lado / imagen.Size.Height);
+
+            var tamano = new CGSize(imagen.Size.Width * escala, imagen.Size.Height * escala);
+
+            // UIGraphicsImageRenderer dibuja la imagen ya orientada y escala en
+            // una sola pasada; UIImage.Scale dejó de admitirse en iOS 17.
+            using var lienzo = new UIGraphicsImageRenderer(tamano);
+            using var miniatura = lienzo.CreateImage(
+                _ => imagen.Draw(new CGRect(CGPoint.Empty, tamano)));
+
+            using var datos = miniatura.AsJPEG(0.8f);
+
+            return datos?.ToArray();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static PHAsset? Buscar(string identificador)

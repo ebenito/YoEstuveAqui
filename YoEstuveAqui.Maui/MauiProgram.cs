@@ -1,3 +1,5 @@
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Storage;
@@ -16,6 +18,7 @@ public static class MauiProgram
 
         builder
             .UseMauiApp<App>()
+            .UseMauiCommunityToolkit()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -31,6 +34,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPhotoRepository, PhotoRepository>();
         builder.Services.AddSingleton<IExifService, ExifService>();
         builder.Services.AddSingleton<IPhotoLibraryService, PhotoLibraryService>();
+        builder.Services.AddSingleton<IFolderPicker>(FolderPicker.Default);
 
         builder.Services.AddTransient<MainViewModel>();
         builder.Services.AddTransient<MapViewModel>();

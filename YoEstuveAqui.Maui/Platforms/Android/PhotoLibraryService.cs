@@ -19,6 +19,10 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
     private const string ColumnaLatitud = "latitude";
     private const string ColumnaLongitud = "longitude";
 
+    private readonly IExifService _exif;
+
+    public PhotoLibraryService(IExifService exif) => _exif = exif;
+
     public async Task<bool> RequestPermissionAsync(CancellationToken ct = default)
     {
         // En Android 13+ es READ_MEDIA_IMAGES; en versiones anteriores,
@@ -33,6 +37,19 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
 
     public Task<ResultadoEscaneo> ScanAsync(IProgress<int>? progreso = null, CancellationToken ct = default)
         => Task.Run(() => Escanear(progreso, ct), ct);
+
+    public Task<ResultadoEscaneo> ScanFolderAsync(
+        string rutaCarpeta,
+        IProgress<int>? progreso = null,
+        CancellationToken ct = default)
+        => Task.Run(() => EscanearCarpetaAsync(rutaCarpeta, progreso, ct), ct);
+
+    /// <summary>
+    /// Leer los archivos de una carpeta elegida con el selector del sistema
+    /// requiere el permiso de imágenes en Android.
+    /// </summary>
+    public Task<bool> RequestFolderAccessAsync(CancellationToken ct = default)
+        => RequestPermissionAsync(ct);
 
     public Task<byte[]?> GetBytesAsync(string identificador, CancellationToken ct = default)
         => Task.Run(() => LeerArchivo(identificador, ct), ct);
@@ -128,6 +145,51 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
         return new ResultadoEscaneo(revisadas, fotos);
     }
 
+    private async Task<ResultadoEscaneo> EscanearCarpetaAsync(
+        string rutaCarpeta,
+        IProgress<int>? progreso,
+        CancellationToken ct)
+    {
+        var fotos = new List<FotoDeGaleria>();
+        var revisadas = 0;
+
+        foreach (var ruta in ArchivosDeFoto.Enumerar(rutaCarpeta))
+        {
+            ct.ThrowIfCancellationRequested();
+
+            revisadas++;
+            if (revisadas % 20 == 0)
+                progreso?.Report(revisadas);
+
+            try
+            {
+                await using var archivo = File.OpenRead(ruta);
+                var ubicacion = await _exif.ReadLocationAsync(archivo, ct);
+
+                if (ubicacion is null)
+                    continue;
+
+                fotos.Add(new FotoDeGaleria(
+                    ruta,
+                    System.IO.Path.GetFileName(ruta),
+                    ubicacion.Latitud,
+                    ubicacion.Longitud,
+                    ubicacion.Fecha));
+            }
+            catch (IOException)
+            {
+                // Archivo bloqueado o en uso: se ignora.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Sin permisos sobre ese archivo: se ignora.
+            }
+        }
+
+        progreso?.Report(revisadas);
+        return new ResultadoEscaneo(revisadas, fotos);
+    }
+
     private static (double Latitud, double Longitud)? LeerUbicacionExif(
         ContentResolver resolver,
         Android.Net.Uri uri)
@@ -157,7 +219,7 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
 
     private static byte[]? LeerArchivo(string identificador, CancellationToken ct)
     {
-        using var origen = Abrir(identificador);
+        using var origen = AbrirFlujo(identificador);
         if (origen is null)
             return null;
 
@@ -168,8 +230,15 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
         return memoria.ToArray();
     }
 
-    private static System.IO.Stream? Abrir(string identificador)
+    /// <summary>
+    /// Abre una foto de la galería (URI <c>content://</c>) o de una carpeta
+    /// elegida por el usuario (ruta de archivo normal).
+    /// </summary>
+    private static System.IO.Stream? AbrirFlujo(string identificador)
     {
+        if (File.Exists(identificador))
+            return File.OpenRead(identificador);
+
         var uri = Android.Net.Uri.Parse(identificador);
         if (uri is null)
             return null;
@@ -179,15 +248,9 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
 
     private static byte[]? CrearMiniatura(string identificador, int lado)
     {
-        var uri = Android.Net.Uri.Parse(identificador);
-        var resolver = Android.App.Application.Context.ContentResolver;
-
-        if (uri is null || resolver is null)
-            return null;
-
         // Primera pasada: solo medir, sin decodificar los píxeles.
         var medidas = new BitmapFactory.Options { InJustDecodeBounds = true };
-        using (var flujo = resolver.OpenInputStream(uri))
+        using (var flujo = AbrirFlujo(identificador))
         {
             if (flujo is null)
                 return null;
@@ -203,7 +266,7 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
             InSampleSize = CalcularMuestra(medidas.OutWidth, medidas.OutHeight, lado)
         };
 
-        using var origen = resolver.OpenInputStream(uri);
+        using var origen = AbrirFlujo(identificador);
         if (origen is null)
             return null;
 
@@ -211,7 +274,7 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
         if (decodificada is null)
             return null;
 
-        var grados = LeerOrientacion(resolver, uri);
+        var grados = LeerOrientacion(identificador);
         Bitmap final = decodificada;
 
         if (grados != 0)
@@ -251,11 +314,11 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
     /// Las fotos de cámara suelen venir guardadas en horizontal con la
     /// orientación en el EXIF; sin esto, la rejilla las mostraría giradas.
     /// </summary>
-    private static int LeerOrientacion(ContentResolver resolver, Android.Net.Uri uri)
+    private static int LeerOrientacion(string identificador)
     {
         try
         {
-            using var flujo = resolver.OpenInputStream(uri);
+            using var flujo = AbrirFlujo(identificador);
             if (flujo is null)
                 return 0;
 

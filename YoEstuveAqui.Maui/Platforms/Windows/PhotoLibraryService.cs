@@ -14,12 +14,6 @@ namespace YoEstuveAqui.Maui.Services;
 /// </summary>
 public sealed class PhotoLibraryService : IPhotoLibraryService
 {
-    private static readonly string[] Extensiones =
-    [
-        ".jpg", ".jpeg", ".jpe", ".png", ".tif", ".tiff",
-        ".heic", ".heif", ".webp", ".bmp", ".gif"
-    ];
-
     private readonly IExifService _exif;
 
     public PhotoLibraryService(IExifService exif) => _exif = exif;
@@ -28,7 +22,16 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
     public Task<bool> RequestPermissionAsync(CancellationToken ct = default) => Task.FromResult(true);
 
     public Task<ResultadoEscaneo> ScanAsync(IProgress<int>? progreso = null, CancellationToken ct = default)
-        => Task.Run(() => EscanearAsync(progreso, ct), ct);
+        => Task.Run(() => EscanearAsync(Carpetas(), progreso, ct), ct);
+
+    public Task<ResultadoEscaneo> ScanFolderAsync(
+        string rutaCarpeta,
+        IProgress<int>? progreso = null,
+        CancellationToken ct = default)
+        => Task.Run(() => EscanearAsync(new[] { rutaCarpeta }, progreso, ct), ct);
+
+    /// <summary>La carpeta del usuario es accesible sin permisos adicionales.</summary>
+    public Task<bool> RequestFolderAccessAsync(CancellationToken ct = default) => Task.FromResult(true);
 
     public async Task<byte[]?> GetBytesAsync(string identificador, CancellationToken ct = default)
     {
@@ -74,12 +77,15 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
         }
     }
 
-    private async Task<ResultadoEscaneo> EscanearAsync(IProgress<int>? progreso, CancellationToken ct)
+    private async Task<ResultadoEscaneo> EscanearAsync(
+        IEnumerable<string> carpetas,
+        IProgress<int>? progreso,
+        CancellationToken ct)
     {
         var fotos = new List<FotoDeGaleria>();
         var revisadas = 0;
 
-        foreach (var ruta in EnumerarArchivos())
+        foreach (var ruta in EnumerarArchivos(carpetas))
         {
             ct.ThrowIfCancellationRequested();
 
@@ -116,27 +122,8 @@ public sealed class PhotoLibraryService : IPhotoLibraryService
         return new ResultadoEscaneo(revisadas, fotos);
     }
 
-    private static IEnumerable<string> EnumerarArchivos()
-    {
-        var opciones = new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,
-            AttributesToSkip = System.IO.FileAttributes.System | System.IO.FileAttributes.Hidden
-        };
-
-        foreach (var carpeta in Carpetas())
-        {
-            if (!Directory.Exists(carpeta))
-                continue;
-
-            foreach (var ruta in Directory.EnumerateFiles(carpeta, "*", opciones))
-            {
-                if (Extensiones.Contains(Path.GetExtension(ruta), StringComparer.OrdinalIgnoreCase))
-                    yield return ruta;
-            }
-        }
-    }
+    private static IEnumerable<string> EnumerarArchivos(IEnumerable<string> carpetas)
+        => carpetas.SelectMany(ArchivosDeFoto.Enumerar);
 
     /// <summary>
     /// Carpeta Imágenes del usuario y, si existe, la copia de OneDrive, que es
